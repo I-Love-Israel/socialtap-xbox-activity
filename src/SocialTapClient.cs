@@ -16,6 +16,13 @@ namespace SocialTapXboxActivity;
 /// </summary>
 internal sealed class SocialTapClient
 {
+    internal static string DeviceName(string value)
+    {
+        var name = System.Text.RegularExpressions.Regex.Replace(value, @"[^A-Za-z0-9._()-]+", " ").Trim();
+        if (name.Length > 64) name = name[..64].TrimEnd();
+        return name.Any(char.IsAsciiLetterOrDigit) ? name : "Windows PC";
+    }
+
     private static readonly HttpClient Http = new()
     {
         BaseAddress = new Uri(Config.BaseUrl),
@@ -49,6 +56,7 @@ internal sealed class SocialTapClient
             Pair("redirect_uri", Config.RedirectUri),
             Pair("scope", string.Join(' ', Config.Scopes)),
             Pair("state", state),
+            Pair("device_name", DeviceName(Environment.MachineName)),
             Pair("code_challenge", challenge),
             Pair("code_challenge_method", "S256"));
 
